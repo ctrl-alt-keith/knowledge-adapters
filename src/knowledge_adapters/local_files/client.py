@@ -32,6 +32,12 @@ def fetch_file(file_path: str) -> dict[str, object]:
     except OSError as exc:
         raise ValueError(f"Could not read file: {path}. Verify --file-path and try again.") from exc
 
+    if "\x00" in content:
+        raise ValueError(
+            f"File contains NUL bytes: {path}. "
+            "local_files reads UTF-8 text and does not support binary input."
+        )
+
     return {
         "title": path.name,
         "canonical_id": str(path),

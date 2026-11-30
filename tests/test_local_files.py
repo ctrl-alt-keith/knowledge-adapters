@@ -704,6 +704,32 @@ def test_local_files_cli_reports_non_utf8_input_with_actionable_error(
     assert "Re-save the file as UTF-8 text and try again." in captured.err
 
 
+def test_local_files_cli_rejects_nul_bytes_before_writing(
+    tmp_path: Path,
+    capsys: CaptureFixture[str],
+) -> None:
+    source_file = tmp_path / "notes.txt"
+    source_file.write_bytes(b"hello\x00world")
+    output_dir = tmp_path / "out"
+
+    with pytest.raises(SystemExit) as exc_info:
+        main(
+            [
+                "local_files",
+                "--file-path",
+                str(source_file),
+                "--output-dir",
+                str(output_dir),
+            ]
+        )
+
+    assert exc_info.value.code == 2
+    captured = capsys.readouterr()
+    assert "NUL bytes" in captured.err
+    assert str(source_file.resolve()) in captured.err
+    assert not output_dir.exists()
+
+
 def test_local_files_cli_reports_invalid_output_dir(
     tmp_path: Path,
     capsys: CaptureFixture[str],
