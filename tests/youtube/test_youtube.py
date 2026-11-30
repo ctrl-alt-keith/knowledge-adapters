@@ -201,6 +201,11 @@ def test_creator_webvtt_normalization_is_exact() -> None:
     assert result.data == b"Hello from the creator.\n\n**Ada:** Welcome aboard.\n"
 
 
+def test_prefixed_control_words_remain_spoken_cue_identifiers() -> None:
+    result = normalize_webvtt((FIXTURES / "prefixed-marker-ids.vtt").read_bytes(), automatic=False)
+    assert result.data == b"Opening words.\n\nSpoken one.\n\nSpoken two.\n\nSpoken three.\n"
+
+
 def test_automatic_rolling_cues_are_collapsed() -> None:
     result = normalize_webvtt((FIXTURES / "automatic-rolling.vtt").read_bytes(), automatic=True)
     assert result.data == b"Rolling captions settle.\n"
