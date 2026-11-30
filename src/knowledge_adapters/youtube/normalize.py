@@ -62,7 +62,12 @@ def normalize_webvtt(data: bytes, *, automatic: bool) -> NormalizedCaption:
             index += 1
         if index >= len(lines):
             break
-        if lines[index].startswith(("NOTE", "STYLE", "REGION")):
+        marker = lines[index]
+        if (
+            marker == "NOTE"
+            or marker.startswith(("NOTE ", "NOTE\t"))
+            or marker.rstrip(" \t") in ("STYLE", "REGION")
+        ):
             while index < len(lines) and lines[index].strip():
                 index += 1
             continue
