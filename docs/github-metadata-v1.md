@@ -63,8 +63,9 @@ Allowed v1 inputs are:
   `pull_request`, or `release`
 - `state`: optional issue or pull request state filter, one of `open`,
   `closed`, or `all`; ignored for releases
-- `since`: optional ISO 8601 timestamp for issues or pull requests updated, or
-  releases published, at or after that time
+- `since`: optional ISO 8601 timestamp with a timezone (`Z` or a numeric
+  offset, for example `2026-01-01T00:00:00Z`) for issues or pull requests
+  updated, or releases published, at or after that time
 - `max_items`: optional positive integer limit after filtering
 - `include_issue_comments`: optional issue-mode flag that appends issue
   comments to issue artifacts

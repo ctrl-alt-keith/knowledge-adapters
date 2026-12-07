@@ -27,6 +27,7 @@ from knowledge_adapters.github_metadata.client import (
     pull_request_review_comments_api_url,
     release_list_api_url,
     resolve_base_urls,
+    validate_since,
 )
 from knowledge_adapters.github_metadata.normalize import (
     EMPTY_BODY_MARKER,
@@ -238,6 +239,17 @@ def _github_http_error(status_code: int, *, headers: Mapping[str, str] | None = 
         hdrs=header_message,
         fp=io.BytesIO(b"{}"),
     )
+
+
+@pytest.mark.parametrize("since", ["2026-01-01", "2026-01-01T00:00:00"])
+def test_github_metadata_since_requires_timezone(since: str) -> None:
+    with pytest.raises(ValueError, match="timezone offset"):
+        validate_since(since)
+
+
+def test_github_metadata_since_preserves_explicit_offset() -> None:
+    since = "2026-01-01T02:00:00+02:00"
+    assert validate_since(since) == since
 
 
 def test_github_metadata_resolves_github_and_ghe_base_urls() -> None:
