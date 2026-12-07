@@ -218,16 +218,18 @@ def validate_state(state: str) -> str:
 
 
 def validate_since(since: str | None) -> str | None:
-    """Validate an optional ISO 8601 timestamp without reformatting it."""
+    """Validate an optional timezone-aware ISO 8601 timestamp without reformatting it."""
     if since is None:
         return None
     normalized_since = since.strip()
     if not normalized_since:
         raise ValueError("since must be a non-empty ISO 8601 timestamp when provided.")
     try:
-        datetime.fromisoformat(normalized_since.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(normalized_since.replace("Z", "+00:00"))
     except ValueError as exc:
         raise ValueError("since must be an ISO 8601 timestamp.") from exc
+    if parsed.utcoffset() is None:
+        raise ValueError("since must include a timezone offset.")
     return normalized_since
 
 
