@@ -37,6 +37,7 @@ from knowledge_adapters.public_webpage.client import (
 )
 from knowledge_adapters.public_webpage.normalize import normalize_to_markdown as normalize_webpage
 from knowledge_adapters.public_webpage.writer import markdown_path as webpage_markdown_path
+from knowledge_adapters.public_webpage.writer import write_markdown as write_webpage_markdown
 from tests.artifact_assertions import assert_manifest_entries, assert_markdown_document
 
 MEANINGFULTECH_URL = "https://meaningfultech.com/p/the-vibe-coding-illusion-why-faster"
@@ -1152,6 +1153,20 @@ def test_output_name_for_url_includes_slug_and_hash() -> None:
 
     assert output_name.startswith("2023-dora-accelerate-state-of-devops-report-")
     assert len(output_name.rsplit("-", maxsplit=1)[-1]) == 12
+
+
+def test_public_webpage_writer_handles_long_url_path(tmp_path: Path) -> None:
+    first_url = "https://example.org/" + "a" * 250 + "1"
+    second_url = "https://example.org/" + "a" * 250 + "2"
+
+    first_path = write_webpage_markdown(str(tmp_path), first_url, "# First\n")
+    second_path = write_webpage_markdown(str(tmp_path), second_url, "# Second\n")
+
+    assert first_path != second_path
+    assert first_path.read_text(encoding="utf-8") == "# First\n"
+    assert second_path.read_text(encoding="utf-8") == "# Second\n"
+    assert len(first_path.name.encode("utf-8")) <= 255
+    assert len(second_path.name.encode("utf-8")) <= 255
 
 
 def _content_hash_from_manifest(manifest_path: Path) -> str:

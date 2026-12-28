@@ -173,6 +173,8 @@ knowledge-adapters public_pdf \
 
 This fetches the public PDF URL, extracts text with `pypdf`, previews candidate
 markdown with extraction limitations, and does not write files in dry-run mode.
+Both public URL adapters use bounded filename slugs with a URL hash to avoid
+overlong filename components for long URL paths.
 Localhost, `.localhost`, `.local`, private, link-local, multicast, unspecified,
 reserved, and credential-bearing targets are rejected before fetch and before
 each redirect.
