@@ -1154,6 +1154,50 @@ def test_output_name_for_url_includes_slug_and_hash() -> None:
     assert len(output_name.rsplit("-", maxsplit=1)[-1]) == 12
 
 
+def test_public_url_filename_preserves_writable_boundary() -> None:
+    fitting_stem = "a" * 239
+    fitting_url = "https://example.org/" + fitting_stem
+    overlong_url = fitting_url + "b"
+
+    fitting_name = output_name_for_url(fitting_url)
+    overlong_name = output_name_for_url(overlong_url)
+
+    assert fitting_name.startswith(fitting_stem + "-")
+    assert overlong_name.startswith(fitting_stem + "-")
+    assert fitting_name != overlong_name
+    assert len((fitting_name + ".md").encode("utf-8")) == 255
+    assert len(pdf_markdown_path("out", overlong_url).name.encode("utf-8")) == 255
+
+
+def test_public_webpage_cli_handles_long_url_path(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    first_url = "https://example.org/" + "a" * 250 + "1"
+    second_url = "https://example.org/" + "a" * 250 + "2"
+
+    def fake_fetch(url: str) -> PublicWebpageDocument:
+        return PublicWebpageDocument(
+            title="Synthetic page",
+            canonical_id=url,
+            source_url=url,
+            fetched_at="2026-05-11T12:00:00Z",
+            content="Article candidate text.",
+        )
+
+    monkeypatch.setattr("knowledge_adapters.public_webpage.client.fetch_webpage", fake_fetch)
+    for url in (first_url, second_url):
+        assert main(["public_webpage", "--url", url, "--output-dir", str(tmp_path)]) == 0
+
+    first_path = webpage_markdown_path(str(tmp_path), first_url)
+    second_path = webpage_markdown_path(str(tmp_path), second_url)
+
+    assert first_path != second_path
+    assert "Article candidate text." in first_path.read_text(encoding="utf-8")
+    assert "Article candidate text." in second_path.read_text(encoding="utf-8")
+    assert len(first_path.name.encode("utf-8")) <= 255
+    assert len(second_path.name.encode("utf-8")) <= 255
+
+
 def _content_hash_from_manifest(manifest_path: Path) -> str:
     payload = _manifest_payload(manifest_path)
     files = payload["files"]

@@ -17,6 +17,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 DEFAULT_USER_AGENT = "knowledge-adapters/0.8 public-source-ingestion"
 DEFAULT_FETCH_TIMEOUT_SECONDS = 30
+# 255-byte filename component minus the hyphen, 12-character hash, and .md.
+MAX_OUTPUT_SLUG_LENGTH = 239
 
 
 @dataclass(frozen=True)
@@ -178,8 +180,8 @@ def output_name_for_url(url: str) -> str:
     else:
         stem = parsed.netloc
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", stem).strip("-._").lower()
-    if not slug:
-        slug = "public-source"
+    # Leave room for the URL hash and .md suffix within common file-name limits.
+    slug = slug[:MAX_OUTPUT_SLUG_LENGTH].rstrip("-._") or "public-source"
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
     return f"{slug}-{digest}"
 
