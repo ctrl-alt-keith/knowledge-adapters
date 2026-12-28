@@ -1154,6 +1154,21 @@ def test_output_name_for_url_includes_slug_and_hash() -> None:
     assert len(output_name.rsplit("-", maxsplit=1)[-1]) == 12
 
 
+def test_public_url_filename_preserves_writable_boundary() -> None:
+    fitting_stem = "a" * 239
+    fitting_url = "https://example.org/" + fitting_stem
+    overlong_url = fitting_url + "b"
+
+    fitting_name = output_name_for_url(fitting_url)
+    overlong_name = output_name_for_url(overlong_url)
+
+    assert fitting_name.startswith(fitting_stem + "-")
+    assert overlong_name.startswith(fitting_stem + "-")
+    assert fitting_name != overlong_name
+    assert len((fitting_name + ".md").encode("utf-8")) == 255
+    assert len(pdf_markdown_path("out", overlong_url).name.encode("utf-8")) == 255
+
+
 def test_public_webpage_cli_handles_long_url_path(
     tmp_path: Path, monkeypatch: MonkeyPatch
 ) -> None:

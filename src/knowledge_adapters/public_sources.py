@@ -17,7 +17,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 DEFAULT_USER_AGENT = "knowledge-adapters/0.8 public-source-ingestion"
 DEFAULT_FETCH_TIMEOUT_SECONDS = 30
-MAX_OUTPUT_SLUG_LENGTH = 200
+# 255-byte filename component minus the hyphen, 12-character hash, and .md.
+MAX_OUTPUT_SLUG_LENGTH = 239
 
 
 @dataclass(frozen=True)
